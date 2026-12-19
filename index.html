@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stonepath walkthrough</title>
+<meta name="claude:search" content="A guided, click-through walkthrough of the Stonepath tablet prototype for a coaching practice. A spotlight tour leads the viewer through six screens: the client's blueprint, a tap check-in, session capture with a drawing pad, a recap, the guide's private journey view, and personalization. Blueprint-paper blue, parchment and slate, all with sample data. Also a product demo or interactive prototype tour.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Cormorant+Garamond:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap">
+<style>
+/* Layout idea: a slim bar over one tablet-sized stage that scales to fit; the tour floats above it.
+   Single theme by choice: the page lives in the mockup's own blueprint-and-parchment world. */
+:root{
+  color-scheme: dark;
+  --ink:#1D3B5C; --ink-soft:#3F5F7F; --sheet:#D6E6EF; --paper:#F2EBDD; --paper-deep:#E6DCC8;
+  --desk:#2C3234; --desk-line:#454C4F; --light:#F4F8FB; --amber:#C9872B;
+  --font-display:'Cormorant Garamond', Georgia, serif;
+  --font-body:'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--desk);color:var(--light);font-family:var(--font-body);font-size:15px;line-height:1.4}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--desk-line)}
+.brand{display:flex;flex-direction:column;gap:0;flex:none}
+.brand b{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.1}
+.brand span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#B9C4C8}
+.tabs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px}
+.tabs button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid #7C878B;background:transparent;color:var(--light);font-size:14px;font-weight:700;cursor:pointer}
+.tabs button:hover{border-color:var(--light)}
+.tabs button[aria-current="true"]{background:var(--paper);border-color:var(--paper);color:#2B2A26}
+.replay{flex:none;height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--amber);color:#1F1608;font-size:14px;font-weight:700;cursor:pointer}
+.replay:hover{background:#D9993F}
+.note{display:none;flex:none;padding:6px 16px;font-size:13px;color:#B9C4C8;border-bottom:1px solid var(--desk-line)}
+body.is-panning .note{display:block}
+@media (max-width:760px){
+  .bar{flex-wrap:wrap;gap:10px}
+  .tabs{order:3;flex-basis:100%}
+  .brand{flex:1}
+}
+</style>
+<header class="bar">
+  <div class="brand"><b>Stonepath</b><span>Prototype · sample data</span></div>
+  <nav class="tabs" id="tabs" aria-label="Screens"></nav>
+  <button type="button" class="replay" id="replay">Replay tour</button>
+</header>
+<div class="note">Tablet layout. Scroll sideways to see the whole screen, or rotate your phone.</div>
+
+<style>
+#viewport{flex:1;min-height:0;overflow:auto;display:flex;padding:16px}
+#scaler{flex:none;margin:auto;position:relative}
+#stage{width:1194px;height:834px;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.screen[hidden]{display:none}
+.screen a{color:#F4F8FB}
+.screen a:hover{color:#FFFFFF}
+.screen button{font-family:inherit;cursor:pointer}
+.screen[data-screen="Capture"] textarea::placeholder{color:#3F5F7F}
+.screen[data-screen="Journey"] a{color:#1D3B5C}
+.screen[data-screen="Journey"] a:hover{color:#0F2540}
+.screen[data-screen="Journey"] textarea::placeholder{color:#6B6253}
+</style>
+<main id="viewport">
+  <div id="scaler"><div id="stage"></div></div>
+</main>
+
+<style>
+#spot{position:fixed;z-index:40;border-radius:14px;pointer-events:none;box-shadow:0 0 0 3px var(--amber),0 0 0 200vmax rgba(16,22,26,.62);transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease;display:none}
+#spot.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px var(--amber),0 0 0 200vmax rgba(16,22,26,.62)}50%{box-shadow:0 0 0 8px rgba(201,135,43,.55),0 0 0 200vmax rgba(16,22,26,.62)}}
+.card{position:fixed;z-index:50;box-sizing:border-box;width:340px;max-width:calc(100vw - 16px);padding:18px 20px 16px;border-radius:12px;background:var(--paper);color:#2B2A26;box-shadow:0 14px 40px rgba(0,0,0,.45);display:none;flex-direction:column;gap:10px}
+.card .count{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6B6253}
+.card h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.15;text-wrap:balance;color:var(--ink)}
+.card p{margin:0;font-size:15px;line-height:1.45}
+.card .hint{font-size:14px;font-weight:700;color:#8A5A12}
+.card .row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.card .row .grow{flex:1}
+.btn{height:42px;padding:0 18px;border-radius:21px;font-size:15px;font-weight:700;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--light)}
+.btn.primary:hover{background:#16304C}
+.btn.quiet{border-color:transparent;padding:0 10px}
+.card .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:#6B6253;font-size:20px;line-height:1;cursor:pointer}
+.card .x:hover{background:var(--paper-deep)}
+@media (max-width:760px){
+  .card{left:8px!important;right:8px;width:auto}
+}
+.veil{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(16,22,26,.66)}
+.veil .panel{box-sizing:border-box;width:460px;max-width:100%;padding:28px 28px 24px;border-radius:14px;background:var(--paper);color:#2B2A26;box-shadow:0 18px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.veil .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6B6253}
+.veil h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:40px;line-height:1.05;color:var(--ink);text-wrap:balance}
+.veil p{margin:0;font-size:16px;line-height:1.5}
+.veil .small{font-size:14px;color:#6B6253}
+.veil .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:10px;background:#11181C;color:var(--light);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;max-width:calc(100vw - 32px)}
+</style>
+<div id="spot" aria-hidden="true"></div>
+<section class="card" id="card" role="dialog" aria-live="polite" aria-labelledby="card-title">
+  <button type="button" class="x" id="card-close" aria-label="End tour">×</button>
+  <div class="count" id="card-count"></div>
+  <h2 id="card-title"></h2>
+  <p id="card-body"></p>
+  <div class="hint" id="card-hint"></div>
+  <div class="row">
+    <button type="button" class="btn quiet" id="card-back">Back</button>
+    <span class="grow"></span>
+    <button type="button" class="btn quiet" id="card-skip">Skip step</button>
+    <button type="button" class="btn primary" id="card-next">Next</button>
+  </div>
+</section>
+
+<div class="veil" id="welcome" role="dialog" aria-labelledby="welcome-title">
+  <div class="panel">
+    <div class="eyebrow">Prototype walkthrough</div>
+    <h1 id="welcome-title">Stonepath</h1>
+    <p>A tablet app concept for a coaching practice. Clients check in before and after each session, record what came up, and watch their progress take shape as a blueprint.</p>
+    <p class="small">The business name is made up and everything shown is sample data. The tour takes about two minutes.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="welcome-start">Start tour</button>
+      <button type="button" class="btn" id="welcome-skip">Explore on my own</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="finish" role="dialog" aria-labelledby="finish-title">
+  <div class="panel">
+    <div class="eyebrow">End of tour</div>
+    <h1 id="finish-title">That's the prototype</h1>
+    <p>Six screens cover one full session: the blueprint, check-in, capture, the client's recap, the guide's private view, and personalization.</p>
+    <p class="small">Designed and built by Evan McClaugherty with Claude, from a client requirements call. <a id="repo-link" hidden style="color:var(--ink);font-weight:700">Read the case study on GitHub</a></p>
+    <div class="row">
+      <button type="button" class="btn primary" id="finish-explore">Explore on my own</button>
+      <button type="button" class="btn" id="finish-replay">Replay tour</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<!-- The six screens from the original mockups, with the business name and tagline swapped for made-up ones. {{ name }} marks a value filled in by that screen's logic below. -->
+<template id="tpl-Main">
+<div style="width: 1194px; height: 834px; box-sizing: border-box; padding: 20px; display: flex; gap: 16px; background: {{tableBg}}; font-family: 'Nunito Sans', system-ui, sans-serif; color: #1D3B5C">
+
+<div style="position: relative; flex: 1; min-width: 0; border-radius: 6px; overflow: hidden; background-color: #D6E6EF; background-image: linear-gradient(rgba(29,59,92,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(29,59,92,0.09) 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+
+<svg aria-hidden="true" viewBox="0 0 838 794" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M350 520 C330 460 310 390 300 340" fill="none" stroke="#3F5F7F" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"></path>
+<path d="M120 640 C160 600 190 575 230 560 S310 540 350 520 S430 450 470 400 S540 330 585 300" fill="none" stroke="#1D3B5C" stroke-width="2.5" stroke-dasharray="10 7" stroke-linecap="round"></path>
+<path d="M585 300 C620 270 660 225 700 190" fill="none" stroke="#3F5F7F" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"></path>
+</svg>
+
+<div style="position: absolute; left: 84px; top: 24px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #3F5F7F">Stonepath</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 36px; line-height: 1.1">Sample Client's blueprint</h1>
+</div>
+<a href="CheckIn.dc.html" style="position: absolute; right: 72px; top: 24px; display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 23px; background: #1D3B5C; font-weight: 700; font-size: 15px; text-decoration: none">Begin check-in</a>
+
+<div style="position: absolute; left: 106px; top: 626px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid #1D3B5C; border-radius: 50%; background: #D6E6EF"></div>
+<div style="position: absolute; left: 60px; top: 662px; width: 120px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">Where you began</div>
+
+<div style="position: absolute; left: 218px; top: 548px; width: 24px; height: 24px; border-radius: 50%; background: #1D3B5C; color: #F4F8FB; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</div>
+<div style="position: absolute; left: 252px; top: 574px; width: 230px; font-family: 'Caveat', cursive; font-size: 23px; line-height: 1.15; color: #1D3B5C">“Am I teaching you, or are you teaching me?”</div>
+
+<div style="position: absolute; left: 338px; top: 508px; width: 24px; height: 24px; border-radius: 50%; background: #1D3B5C; color: #F4F8FB; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</div>
+<div style="position: absolute; left: 374px; top: 522px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">Intention shifted</div>
+
+<div style="position: absolute; left: 291px; top: 322px; width: 18px; height: 18px; box-sizing: border-box; border: 2px dashed #3F5F7F; border-radius: 50%"></div>
+<div style="position: absolute; left: 150px; top: 262px; width: 240px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">First intention</div>
+<div style="font-family: 'Caveat', cursive; font-size: 22px; line-height: 1.15; color: #3F5F7F">Just be open. Show me something.</div>
+</div>
+
+<div style="position: absolute; left: 458px; top: 388px; width: 24px; height: 24px; border-radius: 50%; background: #1D3B5C; color: #F4F8FB; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</div>
+<div style="position: absolute; left: 494px; top: 404px; display: flex; align-items: center; gap: 8px">
+<svg aria-hidden="true" viewBox="0 0 24 24" style="width: 30px; height: 30px; flex: none" fill="none" stroke="#1D3B5C" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20c-4 0-7-2.5-8-6 2.5 0 4.5.8 6 2.2C9.4 13 10 9 12 6c2 3 2.6 7 2 10.2 1.5-1.4 3.5-2.2 6-2.2-1 3.5-4 6-8 6z"></path></svg>
+<div style="font-family: 'Caveat', cursive; font-size: 23px; line-height: 1.15; color: #1D3B5C">A lotus engulfed my face</div>
+</div>
+
+<div style="position: absolute; left: 420px; top: 264px; width: 132px; text-align: right; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase">You are here</div>
+<div style="font-size: 13px; color: #3F5F7F">Session 4</div>
+</div>
+<svg role="img" aria-label="You are here star" viewBox="0 0 24 24" style="position: absolute; left: 559px; top: 274px; width: 52px; height: 52px"><path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.2 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="{{accent}}" stroke="#1D3B5C" stroke-width="1.2" stroke-linejoin="round"></path></svg>
+
+<div style="position: absolute; left: 676px; top: 166px; width: 48px; height: 48px; box-sizing: border-box; border: 2px solid #1D3B5C; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+<div style="width: 26px; height: 26px; box-sizing: border-box; border: 2px solid #1D3B5C; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+<div style="width: 8px; height: 8px; border-radius: 50%; background: #1D3B5C"></div>
+</div>
+</div>
+<div style="position: absolute; left: 590px; top: 92px; width: 220px; text-align: center; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #3F5F7F">Intention</div>
+<div style="font-family: 'Caveat', cursive; font-weight: 600; font-size: 27px; line-height: 1.1">Get my ego in check</div>
+</div>
+
+<div style="position: absolute; right: 70px; bottom: 24px; width: 262px; border: 1.5px solid #1D3B5C; background: rgba(214,230,239,0.9); display: flex; flex-direction: column">
+<div style="padding: 8px 12px; border-bottom: 1.5px solid #1D3B5C; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase">Stonepath · Sheet 04</div>
+<div style="padding: 8px 12px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.15">Draw your own map</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 12px; top: 12px; width: 50px; height: 38px; border-radius: 52% 48% 55% 45% / 58% 52% 48% 42%; background: #8D8478; box-shadow: 0 3px 5px rgba(0,0,0,0.3)"></div>
+<div aria-hidden="true" style="position: absolute; right: 12px; top: 12px; width: 44px; height: 40px; border-radius: 48% 52% 44% 56% / 50% 60% 40% 50%; background: #A39C8C; box-shadow: 0 3px 5px rgba(0,0,0,0.3)"></div>
+<div aria-hidden="true" style="position: absolute; left: 12px; bottom: 12px; width: 46px; height: 36px; border-radius: 55% 45% 50% 50% / 45% 55% 45% 55%; background: #6F7A78; box-shadow: 0 3px 5px rgba(0,0,0,0.3)"></div>
+<div aria-hidden="true" style="position: absolute; right: 12px; bottom: 12px; width: 48px; height: 40px; border-radius: 45% 55% 52% 48% / 55% 45% 55% 45%; background: #B49A7C; box-shadow: 0 3px 5px rgba(0,0,0,0.3)"></div>
+</div>
+
+<div style="width: 300px; flex: none; box-sizing: border-box; padding: 24px; border-radius: 6px; background: #F2EBDD; color: #2B2A26; display: flex; flex-direction: column; gap: 26px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Last session · anxiety</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 60px; line-height: 1">7 → 2</div>
+<div style="font-size: 14px; color: #6B6253">Same question, before and after</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Anxiety walking in</div>
+<div style="display: flex; align-items: flex-end; gap: 14px; height: 114px">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="font-size: 14px; font-weight: 700">8</div><div style="width: 100%; height: 64px; background: #1D3B5C; border-radius: 3px 3px 0 0"></div><div style="font-size: 12px; color: #6B6253">1</div></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="font-size: 14px; font-weight: 700">8</div><div style="width: 100%; height: 64px; background: #1D3B5C; border-radius: 3px 3px 0 0"></div><div style="font-size: 12px; color: #6B6253">2</div></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="font-size: 14px; font-weight: 700">8</div><div style="width: 100%; height: 64px; background: #1D3B5C; border-radius: 3px 3px 0 0"></div><div style="font-size: 12px; color: #6B6253">3</div></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="font-size: 14px; font-weight: 700">7</div><div style="width: 100%; height: 56px; background: #1D3B5C; border-radius: 3px 3px 0 0"></div><div style="font-size: 12px; color: #6B6253">4</div></div>
+</div>
+<div style="font-size: 13px; color: #6B6253">By session</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">What keeps coming up</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<div style="padding: 6px 12px; border: 1.5px solid #2B2A26; border-radius: 16px; font-size: 14px; font-weight: 600">Lotus</div>
+<div style="padding: 6px 12px; border: 1.5px solid #2B2A26; border-radius: 16px; font-size: 14px; font-weight: 600">Teaching</div>
+<div style="padding: 6px 12px; border: 1.5px solid #2B2A26; border-radius: 16px; font-size: 14px; font-weight: 600">Staying open</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #E6DCC8; border-radius: 4px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #5C5446">Guide's note</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 19px; line-height: 1.25">Your intention moved after session 2. Does the new one still fit?</div>
+</div>
+
+<div style="margin-top: auto; font-size: 12px; color: #6B6253">Sample data for this mockup</div>
+</div>
+
+</div>
+</template>
+
+<template id="tpl-CheckIn">
+<div style="width: 1194px; height: 834px; box-sizing: border-box; padding: 20px; background: #5B6163; font-family: 'Nunito Sans', system-ui, sans-serif; color: #1D3B5C">
+<div style="height: 100%; box-sizing: border-box; padding: 28px; border-radius: 6px; display: flex; gap: 28px; background-color: #D6E6EF; background-image: linear-gradient(rgba(29,59,92,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(29,59,92,0.09) 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #3F5F7F">Session 4 · check-in</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 44px; line-height: 1.1">Where are you today?</h1>
+</div>
+
+<div style="display: flex; gap: 8px">
+<button type="button" aria-pressed="{{ beforeOn }}" onClick="{{ goBefore }}" style="height: 48px; padding: 0 22px; border-radius: 24px; font-size: 15px; font-weight: 700; border: 1.5px solid #1D3B5C; background: {{ beforeBg }}; color: {{ beforeFg }}">Before session</button>
+<button type="button" aria-pressed="{{ afterOn }}" onClick="{{ goAfter }}" style="height: 48px; padding: 0 22px; border-radius: 24px; font-size: 15px; font-weight: 700; border: 1.5px solid #1D3B5C; background: {{ afterBg }}; color: {{ afterFg }}">After session</button>
+</div>
+
+<sc-for list="{{ questions }}" as="q" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+<div style="font-size: 19px; font-weight: 700">{{ q.label }}</div>
+<div style="font-family: 'Caveat', cursive; font-size: 22px; color: #1D3B5C">{{ q.readout }}</div>
+</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ q.scale }}" as="s" hint-placeholder-count="11">
+<button type="button" aria-pressed="{{ s.on }}" aria-label="{{ s.aria }}" onClick="{{ s.pick }}" style="width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 16px; font-weight: 700; background: {{ s.bg }}; color: {{ s.fg }}; border: {{ s.border }}">{{ s.n }}</button>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; width: 608px; font-size: 13px; color: #3F5F7F">
+<div>{{ q.low }}</div>
+<div>{{ q.high }}</div>
+</div>
+</div>
+</sc-for>
+
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3F5F7F">
+<div style="width: 20px; height: 20px; box-sizing: border-box; border: 2px dashed #A8621B; border-radius: 50%; flex: none"></div>
+<div>After the session, a dashed ring shows where you were walking in.</div>
+</div>
+</div>
+
+<div style="width: 430px; flex: none; box-sizing: border-box; padding: 24px; border-radius: 6px; background: #F2EBDD; color: #2B2A26; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">No words needed</div>
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.15">Pick whatever speaks to you</h2>
+<div style="font-size: 15px; color: #6B6253">As many as you want. You don't have to know why.</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ symbols }}" as="item" hint-placeholder-count="12">
+<button type="button" aria-pressed="{{ item.on }}" onClick="{{ item.pick }}" style="height: 92px; padding: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; background: {{ item.bg }}; color: {{ item.fg }}; border: 1.5px solid {{ item.bd }}">
+<svg aria-hidden="true" viewBox="0 0 24 24" style="width: 32px; height: 32px" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ item.d }}"></path></svg>
+<span>{{ item.label }}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="font-family: 'Caveat', cursive; font-size: 23px; color: #2B2A26">{{ pickedLine }}</div>
+
+<a href="Main.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 27px; background: #1D3B5C; font-size: 16px; font-weight: 700; text-decoration: none">Place on my blueprint</a>
+</div>
+
+</div>
+</div>
+</template>
+
+<template id="tpl-Capture">
+<div style="width: 1194px; height: 834px; box-sizing: border-box; padding: 20px; background: #5B6163; font-family: 'Nunito Sans', system-ui, sans-serif; color: #1D3B5C">
+<div style="height: 100%; box-sizing: border-box; padding: 28px; border-radius: 6px; display: flex; gap: 28px; background-color: #D6E6EF; background-image: linear-gradient(rgba(29,59,92,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(29,59,92,0.09) 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #3F5F7F">Session 4 · coming back</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 44px; line-height: 1.1">What came through?</h1>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="font-size: 17px; font-weight: 700">Draw or write what you saw</div>
+<button type="button" onClick="{{ clear }}" style="height: 44px; padding: 0 18px; border-radius: 22px; font-size: 14px; font-weight: 700; background: rgba(244,248,251,0.75); color: #1D3B5C; border: 1.5px solid #1D3B5C">Clear</button>
+</div>
+<div style="position: relative; height: 380px; border: 1.5px solid #1D3B5C; border-radius: 6px; background: rgba(244,248,251,0.8); overflow: hidden">
+<svg role="img" aria-label="Drawing pad" viewBox="0 0 640 380" onPointerDown="{{ penDown }}" onPointerMove="{{ penMove }}" onPointerUp="{{ penUp }}" onPointerLeave="{{ penUp }}" style="position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair">
+<path d="M12 20c-4 0-7-2.5-8-6 2.5 0 4.5.8 6 2.2C9.4 13 10 9 12 6c2 3 2.6 7 2 10.2 1.5-1.4 3.5-2.2 6-2.2-1 3.5-4 6-8 6z" transform="translate(152 8) scale(14)" fill="none" stroke="#1D3B5C" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" opacity="{{ seedOpacity }}"></path>
+<path d="{{ ink }}" fill="none" stroke="#1D3B5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div style="position: absolute; left: 14px; bottom: 10px; font-size: 13px; color: #3F5F7F; pointer-events: none">Sample sketch shown. In Play mode, draw with a finger or pen.</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="msg" style="font-size: 17px; font-weight: 700">Did a message or a question come with it?</label>
+<textarea id="msg" placeholder="Write it just the way it came, even if it makes no sense yet." style="height: 96px; box-sizing: border-box; padding: 10px 14px; resize: none; border: 1.5px solid #1D3B5C; border-radius: 6px; background: rgba(244,248,251,0.8); color: #1D3B5C; font-family: 'Caveat', cursive; font-size: 24px; line-height: 1.2"></textarea>
+</div>
+</div>
+
+<div style="width: 430px; flex: none; box-sizing: border-box; padding: 24px; border-radius: 6px; background: #F2EBDD; color: #2B2A26; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Tap any that fit</div>
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.15">What showed up?</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ tags }}" as="t" hint-placeholder-count="8">
+<button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="height: 48px; padding: 0 12px; border-radius: 24px; font-size: 15px; font-weight: 700; background: {{ t.bg }}; color: {{ t.fg }}; border: 1.5px solid {{ t.bd }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Your intention</div>
+<div style="font-family: 'Caveat', cursive; font-weight: 600; font-size: 28px; line-height: 1.1">Get my ego in check</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ fits }}" as="f" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="height: 48px; padding: 0 18px; border-radius: 10px; text-align: left; font-size: 15px; font-weight: 700; background: {{ f.bg }}; color: {{ f.fg }}; border: 1.5px solid {{ f.bd }}">{{ f.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<a href="Recap.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 27px; background: #1D3B5C; font-size: 16px; font-weight: 700; text-decoration: none">Add to my blueprint</a>
+</div>
+
+</div>
+</div>
+</template>
+
+<template id="tpl-Recap">
+<div style="width: 1194px; height: 834px; box-sizing: border-box; padding: 20px; background: #5B6163; font-family: 'Nunito Sans', system-ui, sans-serif; color: #1D3B5C">
+<div style="height: 100%; box-sizing: border-box; padding: 28px; border-radius: 6px; display: flex; gap: 32px; background-color: #D6E6EF; background-image: linear-gradient(rgba(29,59,92,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(29,59,92,0.09) 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+
+<div style="width: 520px; flex: none; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #3F5F7F">Session 4 recap · ready for you</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 46px; line-height: 1.1">Look how far you've come</h1>
+</div>
+
+<div style="display: flex; align-items: flex-end; gap: 20px">
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 104px; line-height: 0.9">7 → 2</div>
+<div style="padding-bottom: 6px; font-size: 15px; line-height: 1.35; color: #3F5F7F">Your anxiety,<br>before and after today</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #3F5F7F">Walking in, session by session</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 52px; height: 52px; box-sizing: border-box; border: 1.5px solid #1D3B5C; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: rgba(244,248,251,0.75)">8</div>
+<div style="width: 28px; border-top: 2px dashed #1D3B5C"></div>
+<div style="width: 52px; height: 52px; box-sizing: border-box; border: 1.5px solid #1D3B5C; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: rgba(244,248,251,0.75)">8</div>
+<div style="width: 28px; border-top: 2px dashed #1D3B5C"></div>
+<div style="width: 52px; height: 52px; box-sizing: border-box; border: 1.5px solid #1D3B5C; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: rgba(244,248,251,0.75)">8</div>
+<div style="width: 28px; border-top: 2px dashed #1D3B5C"></div>
+<div style="width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: #1D3B5C; color: #F4F8FB">7</div>
+<div style="margin-left: 8px; font-family: 'Caveat', cursive; font-size: 24px">your lowest yet</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #3F5F7F">Where you are on your blueprint</div>
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<div style="width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid #1D3B5C; border-radius: 50%; margin-top: 8px"></div>
+<div style="margin-top: 8px; font-size: 13px; text-align: center; color: #3F5F7F">Where you began</div>
+</div>
+<div style="flex: 2; margin-top: 21px; border-top: 2.5px dashed #1D3B5C"></div>
+<div style="width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg aria-hidden="true" viewBox="0 0 24 24" style="width: 44px; height: 44px"><path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.2 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="#C9872B" stroke="#1D3B5C" stroke-width="1.2" stroke-linejoin="round"></path></svg>
+<div style="font-size: 13px; font-weight: 700; text-align: center">You are here</div>
+</div>
+<div style="flex: 1; margin-top: 21px; border-top: 2.5px dotted #3F5F7F"></div>
+<div style="width: 130px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 36px; height: 36px; box-sizing: border-box; border: 2px solid #1D3B5C; border-radius: 50%; margin-top: 4px; display: flex; align-items: center; justify-content: center"><div style="width: 10px; height: 10px; border-radius: 50%; background: #1D3B5C"></div></div>
+<div style="margin-top: 4px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 20px; line-height: 1.1; text-align: center">Get my ego in check</div>
+</div>
+</div>
+</div>
+
+<div style="margin-top: auto; display: flex; gap: 10px">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 50px; padding: 0 24px; border-radius: 25px; background: #1D3B5C; font-size: 15px; font-weight: 700; text-decoration: none">Open my blueprint</a>
+<button type="button" style="height: 50px; padding: 0 24px; border-radius: 25px; font-size: 15px; font-weight: 700; background: rgba(244,248,251,0.75); color: #1D3B5C; border: 1.5px solid #1D3B5C">Print for my tube</button>
+</div>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<div style="padding: 20px 22px; border-radius: 6px; background: #F2EBDD; color: #2B2A26; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">What you brought back</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg aria-hidden="true" viewBox="0 0 24 24" style="width: 44px; height: 44px; flex: none" fill="none" stroke="#2B2A26" stroke-width="1.5" stroke-linejoin="round"><path d="M12 20c-4 0-7-2.5-8-6 2.5 0 4.5.8 6 2.2C9.4 13 10 9 12 6c2 3 2.6 7 2 10.2 1.5-1.4 3.5-2.2 6-2.2-1 3.5-4 6-8 6z"></path></svg>
+<div style="font-family: 'Caveat', cursive; font-size: 28px; line-height: 1.1">“A lotus engulfed my face”</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<div style="padding: 6px 12px; border: 1.5px solid #2B2A26; border-radius: 16px; font-size: 14px; font-weight: 600">Lotus</div>
+<div style="padding: 6px 12px; border: 1.5px solid #2B2A26; border-radius: 16px; font-size: 14px; font-weight: 600">Water</div>
+<div style="padding: 6px 12px; border: 1.5px solid #2B2A26; border-radius: 16px; font-size: 14px; font-weight: 600">Moon</div>
+</div>
+</div>
+
+<div style="padding: 20px 22px; border-radius: 6px; background: #F2EBDD; color: #2B2A26; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">About your symbol</div>
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.15">The lotus</h2>
+<div style="font-size: 16px; line-height: 1.5">It roots in the mud at the bottom of still water and climbs to the surface to flower. The bloom closes at night and opens again in the morning, and water and dirt roll straight off its leaves. What does that bring up for you?</div>
+</div>
+
+<div style="padding: 20px 22px; border-radius: 6px; background: #1D3B5C; color: #F4F8FB; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #C9DCE8">To sit with before session 5</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 24px; line-height: 1.25">Your intention moved after session 2. Does “Get my ego in check” still feel like where you want to go?</div>
+</div>
+
+<div style="margin-top: auto; font-size: 12px; color: #3F5F7F">Sample data for this mockup</div>
+</div>
+
+</div>
+</div>
+</template>
+
+<template id="tpl-Journey">
+<div style="width: 1194px; height: 834px; box-sizing: border-box; padding: 20px; background: #5B6163; font-family: 'Nunito Sans', system-ui, sans-serif; color: #1D3B5C">
+<div style="height: 100%; box-sizing: border-box; padding: 28px; border-radius: 6px; display: flex; gap: 28px; background-color: #D6E6EF; background-image: linear-gradient(rgba(29,59,92,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(29,59,92,0.09) 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #3F5F7F">Guide's view · private</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 40px; line-height: 1.1">Sample Client's journey</h1>
+</div>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 23px; border: 1.5px solid #1D3B5C; background: rgba(244,248,251,0.75); font-size: 15px; font-weight: 700; text-decoration: none">Open blueprint</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ sessions }}" as="s" hint-placeholder-count="4">
+<div style="box-sizing: border-box; padding: 14px; border: 1.5px solid #1D3B5C; border-radius: 6px; background: rgba(244,248,251,0.82); display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase">Session {{ s.n }}</div>
+<sc-if value="{{ s.shifted }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 8px; border-radius: 12px; background: #1D3B5C; color: #F4F8FB; font-size: 11px; font-weight: 700">Shifted</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2px; min-height: 88px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">Intention</div>
+<div style="font-family: 'Caveat', cursive; font-weight: 600; font-size: 21px; line-height: 1.1">{{ s.intention }}</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">Anxiety</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 40px; line-height: 1">{{ s.before }} → {{ s.after }}</div>
+<div style="position: relative; height: 18px">
+<div style="position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: #1D3B5C"></div>
+<div style="position: absolute; top: 1px; left: {{ s.afterLeft }}; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #1D3B5C"></div>
+<div style="position: absolute; top: 1px; left: {{ s.beforeLeft }}; width: 16px; height: 16px; margin-left: -8px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #1D3B5C; background: #F4F8FB"></div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; min-height: 86px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">Symbols</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ s.symbols }}" as="sym" hint-placeholder-count="2">
+<div style="padding: 4px 10px; border: 1.5px solid #1D3B5C; border-radius: 14px; font-size: 13px; font-weight: 600">{{ sym.label }}</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2px; min-height: 92px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3F5F7F">Came through</div>
+<div style="font-family: 'Caveat', cursive; font-size: 20px; line-height: 1.12">{{ s.message }}</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="padding: 14px 18px; border-radius: 6px; background: #1D3B5C; color: #F4F8FB; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #C9DCE8">Bring to session 5</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 20px; line-height: 1.2">
+<div>The lotus keeps returning. Do you want to focus on it?</div>
+<div>You walk in at 7 or 8 each time. Worth naming together.</div>
+</div>
+</div>
+
+<div style="margin-top: auto; display: flex; align-items: center; gap: 18px; font-size: 13px; color: #3F5F7F">
+<div style="display: flex; align-items: center; gap: 6px"><div style="width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #1D3B5C; background: #F4F8FB"></div><div>walking in</div></div>
+<div style="display: flex; align-items: center; gap: 6px"><div style="width: 14px; height: 14px; border-radius: 50%; background: #1D3B5C"></div><div>leaving</div></div>
+<div>Scale runs 0 to 10, left to right. Sample data for this mockup.</div>
+</div>
+</div>
+
+<div style="width: 300px; flex: none; box-sizing: border-box; padding: 24px; border-radius: 6px; background: #F2EBDD; color: #2B2A26; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Across four sessions</div>
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.15">What I see</h2>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.4">
+<div><span style="font-weight: 700">Lotus</span> two sessions in a row.</div>
+<div><span style="font-weight: 700">Water</span> picked in three of four sessions.</div>
+<div><span style="font-weight: 700">Leaves lower every time</span> (5, 4, 3, 2), but still walks in at 7 or 8.</div>
+<div><span style="font-weight: 700">Intention changed once</span>, after session 2. Held since.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="notes" style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">My notes</label>
+<textarea id="notes" placeholder="Could be stuck right here…" style="height: 104px; box-sizing: border-box; padding: 10px 12px; resize: none; border: 1.5px solid #8A8172; border-radius: 6px; background: #FBF7EE; color: #2B2A26; font-family: 'Nunito Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.4"></textarea>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+<button type="button" aria-pressed="{{ flagged }}" onClick="{{ toggleFlag }}" style="min-height: 48px; padding: 8px 16px; border-radius: 10px; font-size: 15px; font-weight: 700; background: {{ flagBg }}; color: {{ flagFg }}; border: 1.5px solid #2B2A26">{{ flagLabel }}</button>
+<div style="font-size: 13px; line-height: 1.35; color: #6B6253">For anything beyond coaching. Only you see this.</div>
+</div>
+</div>
+
+</div>
+</div>
+</template>
+
+<template id="tpl-Table">
+<div style="width: 1194px; height: 834px; box-sizing: border-box; padding: 20px; display: flex; gap: 20px; background: {{ tableBg }}; font-family: 'Nunito Sans', system-ui, sans-serif; color: #2B2A26">
+
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center">
+<div style="position: relative; width: 680px; height: 560px; border-radius: 6px; overflow: hidden; background-color: {{ paperBg }}; background-image: linear-gradient({{ gridLine }} 1px, transparent 1px), linear-gradient(90deg, {{ gridLine }} 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 8px 22px rgba(0,0,0,0.35); color: {{ ink }}">
+<svg aria-hidden="true" viewBox="0 0 680 560" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M110 440 C170 400 220 390 280 360 S380 280 440 230" fill="none" stroke="{{ ink }}" stroke-width="2.5" stroke-dasharray="10 7" stroke-linecap="round"></path>
+<path d="M440 230 C480 200 520 170 560 140" fill="none" stroke="{{ ink }}" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"></path>
+<circle cx="110" cy="440" r="12" fill="none" stroke="{{ ink }}" stroke-width="2.5"></circle>
+<circle cx="560" cy="140" r="20" fill="none" stroke="{{ ink }}" stroke-width="2"></circle>
+<circle cx="560" cy="140" r="5" fill="{{ ink }}"></circle>
+<path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.2 20.1l1.5-6.5-5-4.4 6.6-.6z" transform="translate(416 206) scale(2)" fill="#C9872B" stroke="{{ ink }}" stroke-width="0.7" stroke-linejoin="round"></path>
+</svg>
+<div style="position: absolute; left: 286px; top: 184px; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase">You are here</div>
+
+<div style="position: absolute; left: 72px; top: 26px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase">Stonepath</div>
+<div style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1.1; max-width: 520px; overflow-wrap: anywhere">{{ name }}</div>
+</div>
+
+<div style="position: absolute; right: 70px; bottom: 22px; padding: 8px 12px; border: 1.5px solid {{ ink }}; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 18px">Draw your own map</div>
+
+<div aria-hidden="true" style="position: absolute; left: 12px; top: 12px; width: 50px; height: 38px; border-radius: 52% 48% 55% 45% / 58% 52% 48% 42%; background: {{ stoneA }}; box-shadow: 0 3px 5px rgba(0,0,0,0.35)"></div>
+<div aria-hidden="true" style="position: absolute; right: 12px; top: 12px; width: 44px; height: 40px; border-radius: 48% 52% 44% 56% / 50% 60% 40% 50%; background: {{ stoneB }}; box-shadow: 0 3px 5px rgba(0,0,0,0.35)"></div>
+<div aria-hidden="true" style="position: absolute; left: 12px; bottom: 12px; width: 46px; height: 36px; border-radius: 55% 45% 50% 50% / 45% 55% 45% 55%; background: {{ stoneC }}; box-shadow: 0 3px 5px rgba(0,0,0,0.35)"></div>
+<div aria-hidden="true" style="position: absolute; right: 12px; bottom: 12px; width: 48px; height: 40px; border-radius: 45% 55% 52% 48% / 55% 45% 55% 45%; background: {{ stoneD }}; box-shadow: 0 3px 5px rgba(0,0,0,0.35)"></div>
+</div>
+</div>
+
+<div style="width: 380px; flex: none; box-sizing: border-box; padding: 24px; border-radius: 6px; background: #F2EBDD; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.28)">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">It's yours</div>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1.1">Build your table</h1>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="bpname" style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Name your blueprint</label>
+<input id="bpname" type="text" maxlength="40" value="{{ name }}" onChange="{{ setName }}" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #8A8172; border-radius: 6px; background: #FBF7EE; color: #2B2A26; font-family: 'Nunito Sans', system-ui, sans-serif; font-size: 16px">
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Your table</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ tables }}" as="o" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 48px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}; border: 1.5px solid {{ o.bd }}"><span aria-hidden="true" style="width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid #F2EBDD; background: {{ o.swatch }}"></span><span>{{ o.label }}</span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Your paper</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ papers }}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 72px; padding: 0 6px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}; border: 1.5px solid {{ o.bd }}"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #8A8172; background: {{ o.swatch }}"></span><span>{{ o.label }}</span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6253">Your four stones</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ stones }}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 72px; padding: 0 6px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}; border: 1.5px solid {{ o.bd }}"><span aria-hidden="true" style="width: 34px; height: 24px; border-radius: 52% 48% 55% 45% / 58% 52% 48% 42%; border: 1.5px solid #F2EBDD; background: {{ o.swatch }}"></span><span>{{ o.label }}</span></button>
+</sc-for>
+</div>
+</div>
+
+<a href="Main.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 27px; background: #1D3B5C; font-size: 16px; font-weight: 700; text-decoration: none">Roll out my blueprint</a>
+</div>
+
+</div>
+</template>
+
+<script>
+/* ---------- Screen logic from the original mockups ---------- */
+var LOGIC = {};
+LOGIC["Main"] = { props: {"table": "Slate stone", "accent": "#C9872B"}, make: function (DCLogic) {
+class Component extends DCLogic {
+renderVals() {
+var tables = { 'Slate stone': '#5B6163', 'Walnut': '#5E412B', 'Sandstone': '#A8926F' };
+return {
+tableBg: tables[this.props.table] || tables['Slate stone'],
+accent: this.props.accent ?? '#C9872B'
+};
+}
+}
+return Component;
+} };
+
+LOGIC["CheckIn"] = { props: {}, make: function (DCLogic) {
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = {
+phase: 'before',
+before: { anxiety: 7, close: 3, open: 6 },
+after: {},
+picked: { lotus: true }
+};
+}
+renderVals() {
+var self = this;
+var st = this.state;
+var INK = '#1D3B5C', LIGHT = '#F4F8FB';
+var isAfter = st.phase === 'after';
+var defs = [
+{ id: 'anxiety', label: 'Where is your anxiety right now?', low: '0 · none', high: '10 · the most' },
+{ id: 'close', label: 'How close do you feel to your intention?', low: '0 · far off', high: '10 · I am there' },
+{ id: 'open', label: 'How open are you feeling?', low: '0 · guarded', high: '10 · wide open' }
+];
+var questions = defs.map(function (q) {
+var b = st.before[q.id];
+var a = st.after[q.id];
+var current = isAfter ? a : b;
+var scale = [];
+for (var n = 0; n <= 10; n++) {
+(function (n) {
+var on = current === n;
+var ghost = isAfter && !on && b === n;
+scale.push({
+n: n,
+on: on,
+aria: q.label + ' ' + n,
+bg: on ? INK : 'rgba(244,248,251,0.75)',
+fg: on ? LIGHT : INK,
+border: ghost ? '2px dashed #A8621B' : '1.5px solid ' + INK,
+pick: function () {
+var key = isAfter ? 'after' : 'before';
+var next = Object.assign({}, st[key]);
+next[q.id] = n;
+var patch = {};
+patch[key] = next;
+self.setState(patch);
+}
+});
+})(n);
+}
+var readout = '';
+if (isAfter) {
+readout = a === undefined ? 'walked in at ' + (b === undefined ? '?' : b) : (b === undefined ? '?' : b) + ' → ' + a;
+} else {
+readout = b === undefined ? '' : 'walking in at ' + b;
+}
+return { label: q.label, low: q.low, high: q.high, scale: scale, readout: readout };
+});
+var icons = [
+{ id: 'lotus', label: 'Lotus', d: 'M12 20c-4 0-7-2.5-8-6 2.5 0 4.5.8 6 2.2C9.4 13 10 9 12 6c2 3 2.6 7 2 10.2 1.5-1.4 3.5-2.2 6-2.2-1 3.5-4 6-8 6z' },
+{ id: 'water', label: 'Water', d: 'M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11z' },
+{ id: 'fire', label: 'Fire', d: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 3 0-3 .5-5.5 1-8.5z' },
+{ id: 'mountain', label: 'Mountain', d: 'M3 19l6-10 4 6 2-3 6 7z' },
+{ id: 'star', label: 'Star', d: 'M12 3l2.5 6 6.5.5-5 4.2 1.6 6.3L12 16.6 6.4 20l1.6-6.3-5-4.2 6.5-.5z' },
+{ id: 'seed', label: 'Seed', d: 'M12 21v-8m0 0c0-3-2-5-6-5 0 3 2 5 6 5zm0-2c0-3 2-5 6-5 0 3-2 5-6 5z' },
+{ id: 'bird', label: 'Bird', d: 'M3 13c3-1 5-3 6-6 1 3 3 4 6 4 2 0 4-1 6-3-1 5-5 9-10 9-3 0-6-1-8-4z' },
+{ id: 'stone', label: 'Stone', d: 'M5 15c0-4 3-8 8-8s7 3 7 6-3 5-8 5-7-1-7-3z' },
+{ id: 'moon', label: 'Moon', d: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' },
+{ id: 'spiral', label: 'Spiral', d: 'M12 12c0-1 1.5-1 1.5 0 0 2-3 2-3 0 0-3 5-3 5 0 0 4.5-7 4.5-7 0 0-6 9-6 9 0 0 7-11 7-11 0' },
+{ id: 'tree', label: 'Tree', d: 'M12 21v-7M7 14a5 5 0 1 1 10 0z' },
+{ id: 'door', label: 'Door', d: 'M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M4 21h16M14.5 12.5v.01' }
+];
+var count = 0;
+var symbols = icons.map(function (ic) {
+var on = !!st.picked[ic.id];
+if (on) count++;
+return {
+label: ic.label, d: ic.d, on: on,
+bg: on ? INK : '#FBF7EE',
+fg: on ? LIGHT : '#2B2A26',
+bd: on ? INK : '#8A8172',
+pick: function () {
+var next = Object.assign({}, st.picked);
+next[ic.id] = !on;
+self.setState({ picked: next });
+}
+};
+});
+return {
+questions: questions,
+symbols: symbols,
+pickedLine: count === 0 ? 'Nothing chosen yet' : count + ' chosen for today',
+beforeOn: !isAfter, afterOn: isAfter,
+beforeBg: isAfter ? 'rgba(244,248,251,0.75)' : INK, beforeFg: isAfter ? INK : LIGHT,
+afterBg: isAfter ? INK : 'rgba(244,248,251,0.75)', afterFg: isAfter ? LIGHT : INK,
+goBefore: function () { self.setState({ phase: 'before' }); },
+goAfter: function () { self.setState({ phase: 'after' }); }
+};
+}
+}
+return Component;
+} };
+
+LOGIC["Capture"] = { props: {}, make: function (DCLogic) {
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { ink: '', seed: true, tags: { lotus: true }, fit: 'fits' };
+this._down = false;
+}
+point(e) {
+var r = e.currentTarget.getBoundingClientRect();
+var x = (e.clientX - r.left) / r.width * 640;
+var y = (e.clientY - r.top) / r.height * 380;
+return Math.round(x * 10) / 10 + ' ' + Math.round(y * 10) / 10;
+}
+renderVals() {
+var self = this;
+var st = this.state;
+var INK = '#1D3B5C', LIGHT = '#F4F8FB';
+var tagDefs = [
+{ id: 'lotus', label: 'A flower' },
+{ id: 'light', label: 'Light' },
+{ id: 'shapes', label: 'Shapes and patterns' },
+{ id: 'faces', label: 'A face or a being' },
+{ id: 'water', label: 'Water' },
+{ id: 'place', label: 'A place' },
+{ id: 'voice', label: 'A voice' },
+{ id: 'none', label: 'Nothing I can name' }
+];
+var fitDefs = [
+{ id: 'fits', label: 'It still fits' },
+{ id: 'shifting', label: 'It is shifting' },
+{ id: 'unsure', label: 'I am not sure yet' }
+];
+return {
+ink: st.ink,
+seedOpacity: st.seed ? 0.55 : 0,
+tags: tagDefs.map(function (t) {
+var on = !!st.tags[t.id];
+return {
+label: t.label, on: on,
+bg: on ? INK : '#FBF7EE', fg: on ? LIGHT : '#2B2A26', bd: on ? INK : '#8A8172',
+pick: function () {
+var next = Object.assign({}, st.tags);
+next[t.id] = !on;
+self.setState({ tags: next });
+}
+};
+}),
+fits: fitDefs.map(function (f) {
+var on = st.fit === f.id;
+return {
+label: f.label, on: on,
+bg: on ? INK : '#FBF7EE', fg: on ? LIGHT : '#2B2A26', bd: on ? INK : '#8A8172',
+pick: function () { self.setState({ fit: f.id }); }
+};
+}),
+clear: function () { self.setState({ ink: '', seed: false }); },
+penDown: function (e) {
+self._down = true;
+if (e.currentTarget.setPointerCapture) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} }
+var p = self.point(e);
+self.setState({ ink: self.state.ink + ' M' + p + ' L' + p });
+},
+penMove: function (e) {
+if (!self._down) return;
+self.setState({ ink: self.state.ink + ' L' + self.point(e) });
+},
+penUp: function () { self._down = false; }
+};
+}
+}
+return Component;
+} };
+
+LOGIC["Recap"] = { props: {}, make: function (DCLogic) {
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+return Component;
+} };
+
+LOGIC["Journey"] = { props: {}, make: function (DCLogic) {
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { flagged: false };
+}
+renderVals() {
+var self = this;
+var flagged = this.state.flagged;
+var data = [
+{ n: 1, intention: 'Just be open. Show me something.', before: 8, after: 5, symbols: ['Door', 'Water'], message: '“Am I teaching you, or are you teaching me?”' },
+{ n: 2, shifted: true, intention: 'Get my ego in check', before: 8, after: 4, symbols: ['Mountain', 'Fire'], message: 'Nothing in words this time.' },
+{ n: 3, intention: 'Get my ego in check', before: 8, after: 3, symbols: ['Lotus', 'Water'], message: '“A lotus engulfed my face”' },
+{ n: 4, intention: 'Get my ego in check', before: 7, after: 2, symbols: ['Lotus', 'Water', 'Moon'], message: 'Says the intention still fits.' }
+];
+return {
+sessions: data.map(function (s) {
+return {
+n: s.n, shifted: !!s.shifted, intention: s.intention,
+before: s.before, after: s.after,
+beforeLeft: (4 + s.before * 9.2) + '%', afterLeft: (4 + s.after * 9.2) + '%',
+symbols: s.symbols.map(function (l) { return { label: l }; }),
+message: s.message
+};
+}),
+flagged: flagged,
+flagLabel: flagged ? 'Flagged for a therapist referral' : 'Flag for a therapist referral',
+flagBg: flagged ? '#2B2A26' : '#FBF7EE',
+flagFg: flagged ? '#F2EBDD' : '#2B2A26',
+toggleFlag: function () { self.setState({ flagged: !flagged }); }
+};
+}
+}
+return Component;
+} };
+
+LOGIC["Table"] = { props: {}, make: function (DCLogic) {
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { name: 'My blueprint', table: 'slate', paper: 'blue', stones: 'river' };
+}
+renderVals() {
+var self = this;
+var st = this.state;
+var TABLES = [
+{ id: 'slate', label: 'Slate stone', c: '#5B6163' },
+{ id: 'walnut', label: 'Walnut', c: '#5E412B' },
+{ id: 'cedar', label: 'Red cedar', c: '#7A3B2A' },
+{ id: 'sand', label: 'Sandstone', c: '#A8926F' }
+];
+var PAPERS = [
+{ id: 'blue', label: 'Light blue', c: '#D6E6EF', ink: '#1D3B5C', grid: 'rgba(29,59,92,0.09)' },
+{ id: 'parch', label: 'Parchment', c: '#F2EBDD', ink: '#2B2A26', grid: 'rgba(43,42,38,0.08)' },
+{ id: 'night', label: 'Night blue', c: '#1D3B5C', ink: '#F4F8FB', grid: 'rgba(244,248,251,0.10)' }
+];
+var STONES = [
+{ id: 'river', label: 'River', set: ['#8D8478', '#A39C8C', '#6F7A78', '#B49A7C'] },
+{ id: 'desert', label: 'Desert', set: ['#B5573A', '#C9872B', '#D9B68A', '#8A5A3C'] },
+{ id: 'dark', label: 'Obsidian', set: ['#2F3437', '#4A4F52', '#3B3A40', '#55504A'] }
+];
+function find(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; } return list[0]; }
+function opts(list, key, swatch) {
+return list.map(function (o) {
+var on = st[key] === o.id;
+var patch = {}; patch[key] = o.id;
+return {
+label: o.label, on: on, swatch: swatch(o),
+bg: on ? '#2B2A26' : '#FBF7EE', fg: on ? '#F2EBDD' : '#2B2A26', bd: on ? '#2B2A26' : '#8A8172',
+pick: function () { self.setState(patch); }
+};
+});
+}
+var table = find(TABLES, st.table), paper = find(PAPERS, st.paper), stones = find(STONES, st.stones);
+return {
+name: st.name,
+setName: function (e) { self.setState({ name: e.target.value }); },
+tableBg: table.c, paperBg: paper.c, ink: paper.ink, gridLine: paper.grid,
+stoneA: stones.set[0], stoneB: stones.set[1], stoneC: stones.set[2], stoneD: stones.set[3],
+tables: opts(TABLES, 'table', function (o) { return o.c; }),
+papers: opts(PAPERS, 'paper', function (o) { return o.c; }),
+stones: opts(STONES, 'stones', function (o) { return o.set[0]; })
+};
+}
+}
+return Component;
+} };
+</script>
+
+<script>
+/* ---------- Settings ---------- */
+var REPO_URL = 'https://github.com/evan-mcclaugherty/stonepath-prototype';   // set to the GitHub repo address to show the case-study link on the last card
+var ORDER = ['Main', 'CheckIn', 'Capture', 'Recap', 'Journey', 'Table'];
+var TAB_LABEL = { Main: 'Blueprint', CheckIn: 'Check-in', Capture: 'Capture', Recap: 'Recap', Journey: "Guide's view", Table: 'Make it yours' };
+
+/* ---------- A small renderer for the mockup templates ----------
+   Understands {{ value }} in text and attributes, <sc-for list as>, <sc-if value>,
+   and onClick-style attributes that name a function from the screen's logic. */
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) {
+    this.state = Object.assign({}, this.state, patch);
+    if (this._changed) this._changed();
+  }
+}
+var TOKEN = /\{\{\s*([^}]+?)\s*\}\}/g;
+
+function mountScreen(name) {
+  var def = LOGIC[name];
+  var Component = def.make(DCLogic);
+  var comp = new Component(def.props);
+  var el = document.createElement('section');
+  el.className = 'screen';
+  el.dataset.screen = name;
+  el.hidden = true;
+  var vals = comp.renderVals();
+  var binds = [];
+
+  function lookup(path, scope) {
+    path = path.trim();
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    var parts = path.split('.');
+    var v = (scope && parts[0] in scope) ? scope[parts[0]]() : vals[parts[0]];
+    for (var i = 1; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function fill(str, scope) {
+    return str.replace(TOKEN, function (_, p) { var v = lookup(p, scope); return v == null ? '' : String(v); });
+  }
+  function bare(str) { var m = /\{\{\s*([^}]+?)\s*\}\}/.exec(str); return m ? m[1] : str; }
+
+  function build(node, parent, scope) {
+    if (node.nodeType === 3) {
+      var t = document.createTextNode(node.data);
+      if (node.data.indexOf('{{') >= 0) {
+        var src = node.data;
+        var setText = function () { var s = fill(src, scope); if (t.data !== s) t.data = s; };
+        setText(); binds.push(setText);
+      }
+      parent.appendChild(t);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+
+    if (tag === 'sc-for') {
+      var listPath = bare(node.getAttribute('list'));
+      var as = node.getAttribute('as');
+      var list = lookup(listPath, scope) || [];
+      for (var i = 0; i < list.length; i++) {
+        (function (i) {
+          var inner = Object.assign({}, scope);
+          inner[as] = function () { return (lookup(listPath, scope) || [])[i]; };
+          node.childNodes.forEach(function (c) { build(c, parent, inner); });
+        })(i);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var condPath = bare(node.getAttribute('value'));
+      var wrap = document.createElement('span');
+      node.childNodes.forEach(function (c) { build(c, wrap, scope); });
+      var setShown = function () { wrap.style.display = lookup(condPath, scope) ? 'contents' : 'none'; };
+      setShown(); binds.push(setShown);
+      parent.appendChild(wrap);
+      return;
+    }
+
+    var out = document.createElementNS(node.namespaceURI, tag);
+    var wired = false;
+    Array.prototype.forEach.call(node.attributes, function (a) {
+      var lower = a.name.toLowerCase();
+      if (lower.indexOf('hint-') === 0) return;
+      if (lower.indexOf('on') === 0 && a.value.indexOf('{{') >= 0) {
+        var handlerPath = bare(a.value);
+        var type = lower.slice(2);
+        if (type === 'change') type = 'input';
+        out.addEventListener(type, function (e) {
+          var fn = lookup(handlerPath, scope);
+          if (typeof fn === 'function') fn(e);
+        });
+        wired = true;
+        return;
+      }
+      if (a.value.indexOf('{{') >= 0) {
+        var raw = a.value, attr = a.name;
+        var setAttr = function () {
+          var s = fill(raw, scope);
+          if (attr === 'value' && 'value' in out) { if (out.value !== s) out.value = s; }
+          else if (out.getAttribute(attr) !== s) out.setAttribute(attr, s);
+        };
+        setAttr(); binds.push(setAttr);
+        return;
+      }
+      out.setAttribute(a.name, a.value);
+    });
+
+    if (tag === 'a') {
+      var target = (node.getAttribute('href') || '').replace('.dc.html', '');
+      out.setAttribute('href', '#');
+      out.dataset.go = target;
+      out.addEventListener('click', function (e) { e.preventDefault(); go(target); });
+    } else if (tag === 'button' && !wired) {
+      out.addEventListener('click', function () { toast("That button isn't wired up in this prototype."); });
+    }
+    node.childNodes.forEach(function (c) { build(c, out, scope); });
+    parent.appendChild(out);
+  }
+
+  var tpl = document.getElementById('tpl-' + name);
+  tpl.content.childNodes.forEach(function (c) { build(c, el, {}); });
+
+  comp._changed = function () {
+    vals = comp.renderVals();
+    binds.forEach(function (b) { b(); });
+    Tour.place();
+  };
+  return { name: name, el: el, comp: comp };
+}
+
+/* ---------- Stage, tabs and navigation ---------- */
+var stage = document.getElementById('stage');
+var scaler = document.getElementById('scaler');
+var viewport = document.getElementById('viewport');
+var tabs = document.getElementById('tabs');
+var screens = {};
+var current = null;
+
+function go(name) {
+  if (!screens[name]) return;
+  current = name;
+  ORDER.forEach(function (n) { screens[n].el.hidden = n !== name; });
+  Array.prototype.forEach.call(tabs.children, function (b) {
+    b.setAttribute('aria-current', b.dataset.name === name ? 'true' : 'false');
+  });
+  Tour.place();
+}
+
+function fit() {
+  var w = viewport.clientWidth - 32, h = viewport.clientHeight - 32;
+  var s = Math.min(w / 1194, h / 834, 1.15);
+  var floor = window.innerWidth < 760 ? 0.5 : 0.35;
+  var panning = s < floor;
+  if (panning) s = floor;
+  document.body.classList.toggle('is-panning', panning);
+  scaler.style.width = Math.round(1194 * s) + 'px';
+  scaler.style.height = Math.round(834 * s) + 'px';
+  stage.style.transform = 'scale(' + s + ')';
+  Tour.place();
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2600);
+}
+
+/* ---------- The guided tour ---------- */
+function frame(n) { return screens[n].el.firstElementChild; }          // the 1194 x 834 tablet frame
+function sheet(n) { return frame(n).firstElementChild; }               // the blue sheet inside it
+function kids(el, from, to) { return Array.prototype.slice.call(el.children, from, to); }
+function phase(p) { return function () { if (screens.CheckIn.comp.state.phase !== p) screens.CheckIn.comp.setState({ phase: p }); }; }
+
+var STEPS = [
+  { screen: 'Main', target: function () { return [frame('Main').children[0]]; },
+    title: 'The blueprint',
+    body: "Each client's sessions are drawn as a path, from where they began toward their intention. The star marks today's session." },
+  { screen: 'Main', target: function () { return [frame('Main').children[1]]; },
+    title: 'Progress at a glance',
+    body: "The side panel shows the last session's change, the trend across sessions, the symbols that keep coming up, and a note from the guide." },
+  { screen: 'Main', target: function () { return [frame('Main').querySelector('[data-go="CheckIn"]')]; },
+    title: 'Start a session', body: 'Tap Begin check-in.', click: true, auto: function () { go('CheckIn'); } },
+  { screen: 'CheckIn', before: phase('before'), target: function () { return kids(sheet('CheckIn').children[0], 2, 5); },
+    title: "Tap, don't type",
+    body: 'Three questions, each answered with one tap on a 0 to 10 scale. Try changing one.' },
+  { screen: 'CheckIn', before: phase('before'), target: function () { return [sheet('CheckIn').children[0].children[1].children[1]]; },
+    title: 'Same questions, after the session', body: 'Tap After session.', click: true, auto: phase('after') },
+  { screen: 'CheckIn', before: phase('after'), target: function () { return kids(sheet('CheckIn').children[0], 2, 5); },
+    title: 'Before and after, side by side',
+    body: 'A dashed ring marks where the client walked in. Pick a new number and the readout shows the change.' },
+  { screen: 'CheckIn', target: function () { return [sheet('CheckIn').children[1]]; },
+    title: 'No words needed',
+    body: 'Clients pick any symbols that speak to them. Tap a few.' },
+  { screen: 'Capture', target: function () { return [sheet('Capture').children[0].children[1]]; },
+    title: 'Capture what came through',
+    body: 'After the session, clients draw or write what they saw. Draw on the pad with your finger or mouse.' },
+  { screen: 'Capture', target: function () { return kids(sheet('Capture').children[1], 0, 2); },
+    title: 'Quick tags, one question',
+    body: 'Tags record what showed up, and one question asks whether the intention still fits.' },
+  { screen: 'Capture', target: function () { return [frame('Capture').querySelector('[data-go="Recap"]')]; },
+    title: 'Save it', body: 'Tap Add to my blueprint.', click: true, auto: function () { go('Recap'); } },
+  { screen: 'Recap', target: function () { return [sheet('Recap').children[0]]; },
+    title: "The client's recap",
+    body: 'The headline change, the trend across sessions, and where they are on the path.' },
+  { screen: 'Recap', target: function () { return [sheet('Recap').children[1]]; },
+    title: 'Something to take home',
+    body: 'What they brought back, a note about their symbol, and a question to sit with before the next session.' },
+  { screen: 'Journey', target: function () { return kids(sheet('Journey').children[0], 1, 3); },
+    title: "The guide's private view",
+    body: 'Every session side by side: intention, anxiety walking in and leaving, symbols, and what came through. Prompts for the next session sit underneath.' },
+  { screen: 'Journey', target: function () { return [sheet('Journey').children[1]]; },
+    title: 'Patterns, notes and a referral flag',
+    body: 'The guide sees patterns across sessions, keeps private notes, and can flag a client for a therapist referral.' },
+  { screen: 'Table', target: function () { return [frame('Table').children[1]]; },
+    title: 'Make it yours',
+    body: 'Clients name their blueprint and choose a table, paper and stones. Try a few and watch the preview change.' }
+];
+
+var Tour = (function () {
+  var spot = document.getElementById('spot');
+  var card = document.getElementById('card');
+  var welcome = document.getElementById('welcome');
+  var finish = document.getElementById('finish');
+  var el = {
+    count: document.getElementById('card-count'), title: document.getElementById('card-title'),
+    body: document.getElementById('card-body'), hint: document.getElementById('card-hint'),
+    back: document.getElementById('card-back'), skip: document.getElementById('card-skip'),
+    next: document.getElementById('card-next'), close: document.getElementById('card-close')
+  };
+  var i = -1, active = false, armed = null;
+
+  function disarm() { if (armed) { armed.node.removeEventListener('click', armed.fn); armed = null; } }
+
+  function targetRect(step) {
+    var nodes = step.target().filter(function (n) { return n && n.getClientRects().length; });
+    if (!nodes.length) return null;
+    var r = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    nodes.forEach(function (n) {
+      var b = n.getBoundingClientRect();
+      r.left = Math.min(r.left, b.left); r.top = Math.min(r.top, b.top);
+      r.right = Math.max(r.right, b.right); r.bottom = Math.max(r.bottom, b.bottom);
+    });
+    return r;
+  }
+
+  function reveal(step) {
+    var node = step.target()[0];
+    if (!node) return;
+    var b = node.getBoundingClientRect(), v = viewport.getBoundingClientRect();
+    if (b.left < v.left || b.right > v.right || b.top < v.top || b.bottom > v.bottom) {
+      viewport.scrollBy({ left: b.left - v.left - 24, top: b.top - v.top - 24, behavior: 'smooth' });
+    }
+  }
+
+  function place() {
+    if (!active || i < 0) return;
+    var step = STEPS[i];
+    var r = current === step.screen ? targetRect(step) : null;
+    var W = window.innerWidth, H = window.innerHeight, pad = 8, m = 14;
+    if (r) {
+      var L = Math.max(4, r.left - pad), T = Math.max(4, r.top - pad);
+      var R = Math.min(W - 4, r.right + pad), B = Math.min(H - 4, r.bottom + pad);
+      spot.style.display = 'block';
+      spot.style.left = L + 'px'; spot.style.top = T + 'px';
+      spot.style.width = Math.max(0, R - L) + 'px'; spot.style.height = Math.max(0, B - T) + 'px';
+      r = { left: L, top: T, right: R, bottom: B };
+    } else {
+      spot.style.display = 'none';
+    }
+    card.style.display = 'flex';
+    var cw = card.offsetWidth, ch = card.offsetHeight;
+    if (W < 760) {
+      var low = r && (r.top + r.bottom) / 2 > H / 2;
+      card.style.top = low ? '8px' : (H - ch - 8) + 'px';
+      return;
+    }
+    var x = W - cw - m, y = H - ch - m;
+    if (r) {
+      var cy = Math.min(Math.max(r.top, m), H - ch - m);
+      var cx = Math.min(Math.max(r.left, m), W - cw - m);
+      if (r.right + m + cw <= W - m) { x = r.right + m; y = cy; }
+      else if (r.left - m - cw >= m) { x = r.left - m - cw; y = cy; }
+      else if (r.bottom + m + ch <= H - m) { x = cx; y = r.bottom + m; }
+      else if (r.top - m - ch >= m) { x = cx; y = r.top - m - ch; }
+    }
+    card.style.left = x + 'px'; card.style.top = y + 'px';
+  }
+
+  function show(n) {
+    disarm();
+    i = n; active = true;
+    var step = STEPS[i];
+    if (step.before) step.before();
+    if (current !== step.screen) go(step.screen);
+    el.count.textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length;
+    el.title.textContent = step.title;
+    el.body.textContent = step.body;
+    el.back.style.visibility = i === 0 ? 'hidden' : 'visible';
+    el.hint.textContent = step.click ? 'Tap the highlighted button to continue.' : '';
+    el.hint.style.display = step.click ? 'block' : 'none';
+    el.next.style.display = step.click ? 'none' : 'inline-block';
+    el.skip.style.display = step.click ? 'inline-block' : 'none';
+    el.next.textContent = i === STEPS.length - 1 ? 'Finish' : 'Next';
+    spot.classList.toggle('pulse', !!step.click);
+    if (step.click) {
+      var node = step.target()[0];
+      var fn = function () { armed = null; setTimeout(next, 80); };
+      node.addEventListener('click', fn, { once: true });
+      armed = { node: node, fn: fn };
+    }
+    reveal(step);
+    place();
+    setTimeout(place, 320);
+    if (!step.click) el.next.focus({ preventScroll: true });
+  }
+  function next() { if (i >= STEPS.length - 1) { end(); finish.style.display = 'flex'; document.getElementById('finish-explore').focus(); } else show(i + 1); }
+  function back() { if (i > 0) show(i - 1); }
+  function skip() { var s = STEPS[i]; disarm(); if (s.auto) s.auto(); next(); }
+  function end() { disarm(); active = false; i = -1; spot.style.display = 'none'; card.style.display = 'none'; }
+  function start() { welcome.style.display = 'none'; finish.style.display = 'none'; show(0); }
+  function greet() { end(); finish.style.display = 'none'; welcome.style.display = 'flex'; document.getElementById('welcome-start').focus(); }
+
+  el.next.addEventListener('click', next);
+  el.back.addEventListener('click', back);
+  el.skip.addEventListener('click', skip);
+  el.close.addEventListener('click', end);
+  document.getElementById('welcome-start').addEventListener('click', start);
+  document.getElementById('welcome-skip').addEventListener('click', function () { welcome.style.display = 'none'; });
+  document.getElementById('finish-explore').addEventListener('click', function () { finish.style.display = 'none'; });
+  document.getElementById('finish-replay').addEventListener('click', start);
+  document.getElementById('replay').addEventListener('click', start);
+  document.addEventListener('keydown', function (e) {
+    if (!active) return;
+    var typing = /^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '');
+    if (e.key === 'Escape') end();
+    else if (!typing && e.key === 'ArrowRight' && !STEPS[i].click) next();
+    else if (!typing && e.key === 'ArrowLeft') back();
+  });
+  viewport.addEventListener('scroll', place, { passive: true });
+  setInterval(place, 400);
+
+  return { place: place, start: start, greet: greet, end: end, isActive: function () { return active; } };
+})();
+
+/* ---------- Boot ---------- */
+function field(id) { var n = document.getElementById(id); return n ? n.value : ''; }
+function snapshot() {
+  var states = {};
+  ORDER.forEach(function (n) { states[n] = screens[n].comp.state; });
+  return { screen: current, states: states, msg: field('msg'), notes: field('notes') };
+}
+function boot(saved) {
+  saved = saved || {};
+  ORDER.forEach(function (name) {
+    var s = mountScreen(name);
+    screens[name] = s;
+    stage.appendChild(s.el);
+    var b = document.createElement('button');
+    b.type = 'button'; b.dataset.name = name; b.textContent = TAB_LABEL[name];
+    b.addEventListener('click', function () { go(name); });
+    tabs.appendChild(b);
+  });
+  if (saved.states) ORDER.forEach(function (n) { if (saved.states[n]) screens[n].comp.setState(saved.states[n]); });
+  if (saved.msg) document.getElementById('msg').value = saved.msg;
+  if (saved.notes) document.getElementById('notes').value = saved.notes;
+  if (REPO_URL) { var a = document.getElementById('repo-link'); a.href = REPO_URL; a.hidden = false; }
+  go(saved.screen && screens[saved.screen] ? saved.screen : 'Main');
+  fit();
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (saved.screen) document.getElementById('welcome').style.display = 'none';
+  else Tour.greet();
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(snapshot);
+}
+(function () {
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
